@@ -90,4 +90,5 @@ enum StorageKeys {
     static let cooldownSeconds = "cooldownSeconds"
     static let voiceEnabled = "voiceEnabled"
     static let beepsEnabled = "beepsEnabled"
+    static let workBeepEnabled = "workBeepEnabled"
 }

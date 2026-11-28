@@ -1,12 +1,18 @@
 # Tabata Timer
 
-A native iOS interval/Tabata workout timer app built with SwiftUI for iOS 17+. Features configurable workout phases, voice cues, countdown beeps, and a clean dark-themed UI.
+A native iOS interval/Tabata workout timer app built with SwiftUI for iOS 17+. Features configurable workout phases, voice cues, countdown beeps, continuous work rhythm beeps, and a clean dark-themed UI.
 
 ## Features
 
 - **Configurable Tabata Timer**: Customize prepare, work, rest, rounds, cycles, rest-between-cycles, and cooldown durations
 - **Audio Cues**: Voice announcements for phase changes ("Get ready", "Start", "Rest", "Cooldown", "Workout complete")
 - **Countdown Beeps**: Audio beeps for the last 3 seconds of each phase
+- **Work Rhythm Beep** (NEW): Optional continuous beeping during work phases with distinct tones:
+  - **START**: Rising double beep (two quick ascending tones) when work begins
+  - **DURING**: Soft tick every second throughout the work phase
+  - **END**: Falling buzzer (descending tone) when work ends
+  - Toggle visible on timer screen and in More → Sound settings
+  - Uses AVAudioEngine with synthesized sine waves (plays over music, works with silent switch)
 - **Keep Screen Awake**: Screen stays on during active workouts
 - **Persistent Settings**: All configuration saved via UserDefaults
 - **Wall-Clock Timing**: Accurate timing that doesn't drift
@@ -16,7 +22,7 @@ A native iOS interval/Tabata workout timer app built with SwiftUI for iOS 17+. F
 - **Additional Tabs**:
   - **Rounds**: Simple round counter with configurable target
   - **Stopwatch**: Basic stopwatch with lap functionality
-  - **More**: Sound settings toggles (voice/beeps) and app info
+  - **More**: Sound settings toggles (voice/beeps/work rhythm) and app info
 
 ## Default Workout (14:05 total)
 
@@ -47,8 +53,8 @@ A native iOS interval/Tabata workout timer app built with SwiftUI for iOS 17+. F
 
 1. **Clone or download this repository**
    ```bash
-   git clone <repository-url>
-   cd TabataTimer
+   git clone https://github.com/uma3355/tabata-timer.git
+   cd tabata-timer
    ```
 
 2. **Open in Xcode**
@@ -128,7 +134,7 @@ TabataTimer/
 │   │   ├── TimePickerView.swift        # Minutes/seconds picker
 │   │   └── RoundCounterView.swift      # Round target picker
 │   └── Utilities/
-│       ├── AudioManager.swift          # Voice & beep audio
+│       ├── AudioManager.swift          # Voice, beeps & work rhythm audio (AVAudioEngine)
 │       └── PhaseColors.swift           # Color definitions
 └── TabataTimerTests/
     └── WorkoutSequenceTests.swift      # Unit tests
@@ -148,13 +154,26 @@ Tests cover:
 - Time formatting
 - Edge cases (minimal/large workouts)
 
+## Audio Implementation
+
+The app uses **AVAudioEngine** with **AVAudioPlayerNode** for all generated tones:
+
+- **Countdown beeps**: 880 Hz tone, 150ms duration
+- **Work START tone**: Rising double beep (660 Hz → 880 Hz), two 80ms beeps with 50ms gap
+- **Work DURING ticks**: Soft 440 Hz tick, 60ms duration, 0.25 amplitude (every second)
+- **Work END tone**: Falling buzzer (440 Hz → 220 Hz), 300ms descending sweep
+
+All tones are synthesized sine waves with envelope shaping (fade in/out) for clean sound. The audio session is configured with `.playback` category and `duckOthers`/`mixWithOthers` options, so sounds play:
+- Over background music (ducking it slightly)
+- With the silent switch on
+- When the screen is locked (background audio mode)
+
 ## Limitations
 
 - **No Watch App**: This is an iPhone-only app
 - **No Widgets**: Basic single-app implementation
 - **No CloudKit**: Settings stored locally only
 - **System Speech**: Uses AVSpeechSynthesizer (no custom voice)
-- **Basic Beeps**: Uses system sound for countdown beeps
 - **No Vibration Patterns**: Relies on audio cues only
 
 ## Troubleshooting
@@ -167,6 +186,7 @@ Tests cover:
 | "App is damaged" | Delete app from iPhone, clean build (Cmd+Shift+K), rebuild |
 | No sound | Check iPhone is not on silent, check in-app sound settings |
 | App expired | Rebuild from Xcode (free profiles last 7 days) |
+| Work beeps not playing | Enable "Work Rhythm Beep" toggle on timer screen or in More tab |
 
 ## License
 

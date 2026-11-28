@@ -52,6 +52,15 @@ class WorkoutTimer: ObservableObject {
         max(0, totalSeconds - totalSecondsElapsed)
     }
     
+    private var isInWorkPhase: Bool {
+        switch currentPhase {
+        case .work:
+            return true
+        default:
+            return false
+        }
+    }
+    
     init(config: WorkoutConfiguration) {
         self.config = config
         self.sequence = WorkoutSequence(config: config)
@@ -80,9 +89,17 @@ class WorkoutTimer: ObservableObject {
         if let pausedRemaining = pausedSecondsRemaining {
             phaseStartTime = Date().addingTimeInterval(-Double(currentStep.durationSeconds - pausedRemaining))
             pausedSecondsRemaining = nil
+            
+            if isInWorkPhase {
+                audioManager?.resumeWorkBeep()
+            }
         } else if phaseStartTime == nil {
             phaseStartTime = Date()
             playPhaseAudio()
+            
+            if isInWorkPhase {
+                audioManager?.startWorkBeep()
+            }
         }
         
         startTimer()
@@ -91,6 +108,11 @@ class WorkoutTimer: ObservableObject {
     func pause() {
         isRunning = false
         pausedSecondsRemaining = secondsRemainingInPhase
+        
+        if isInWorkPhase {
+            audioManager?.pauseWorkBeep()
+        }
+        
         stopTimer()
     }
     
@@ -104,6 +126,7 @@ class WorkoutTimer: ObservableObject {
     
     func stop() {
         isRunning = false
+        audioManager?.pauseWorkBeep()
         stopTimer()
         pausedSecondsRemaining = nil
         phaseStartTime = nil
@@ -153,6 +176,12 @@ class WorkoutTimer: ObservableObject {
     }
     
     private func advancePhase() {
+        let wasWorkPhase = isInWorkPhase
+        
+        if wasWorkPhase {
+            audioManager?.stopWorkBeep()
+        }
+        
         currentStepIndex += 1
         
         if currentStepIndex >= sequence.steps.count {
@@ -164,6 +193,10 @@ class WorkoutTimer: ObservableObject {
         secondsRemainingInPhase = sequence.steps[currentStepIndex].durationSeconds
         
         playPhaseAudio()
+        
+        if isInWorkPhase {
+            audioManager?.startWorkBeep()
+        }
     }
     
     private func playPhaseAudio() {

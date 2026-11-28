@@ -248,4 +248,42 @@ final class WorkoutSequenceTests: XCTestCase {
         XCTAssertGreaterThan(sequence.steps.count, 100, "Large workout should have many steps")
         XCTAssertEqual(sequence.totalSeconds, config.totalSeconds, "Total seconds should match")
     }
+    
+    // MARK: - Storage Keys Tests
+    
+    func testStorageKeysExist() {
+        XCTAssertEqual(StorageKeys.prepareSeconds, "prepareSeconds")
+        XCTAssertEqual(StorageKeys.workSeconds, "workSeconds")
+        XCTAssertEqual(StorageKeys.restSeconds, "restSeconds")
+        XCTAssertEqual(StorageKeys.rounds, "rounds")
+        XCTAssertEqual(StorageKeys.cycles, "cycles")
+        XCTAssertEqual(StorageKeys.restBetweenCyclesSeconds, "restBetweenCyclesSeconds")
+        XCTAssertEqual(StorageKeys.cooldownSeconds, "cooldownSeconds")
+        XCTAssertEqual(StorageKeys.voiceEnabled, "voiceEnabled")
+        XCTAssertEqual(StorageKeys.beepsEnabled, "beepsEnabled")
+        XCTAssertEqual(StorageKeys.workBeepEnabled, "workBeepEnabled")
+    }
+    
+    // MARK: - Work Phase Detection Tests
+    
+    func testWorkPhaseIsNotRestPhase() {
+        let workPhase = WorkoutPhase.work(round: 1, cycle: 1)
+        XCTAssertFalse(workPhase.isRestPhase, "Work phase should not be a rest phase")
+    }
+    
+    func testWorkPhasesInSequence() {
+        let config = WorkoutConfiguration()
+        let sequence = WorkoutSequence(config: config)
+        
+        let workPhases = sequence.steps.filter { step in
+            switch step.phase {
+            case .work:
+                return true
+            default:
+                return false
+            }
+        }
+        
+        XCTAssertEqual(workPhases.count, 4, "Default config should have 4 work phases")
+    }
 }

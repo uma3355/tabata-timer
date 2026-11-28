@@ -51,6 +51,8 @@ struct TimerView: View {
                         
                         Spacer(minLength: 0)
                         
+                        workBeepToggle
+                        
                         controlsView
                     }
                 }
@@ -159,6 +161,29 @@ struct TimerView: View {
         .background(step.phase.color.opacity(0.8))
         .cornerRadius(12)
         .padding(.top, 12)
+    }
+    
+    private var workBeepToggle: some View {
+        HStack(spacing: 8) {
+            Image(systemName: audioManager.workBeepEnabled ? "metronome.fill" : "metronome")
+                .font(.caption)
+                .foregroundColor(audioManager.workBeepEnabled ? PhaseColors.accentGreen : .gray)
+            
+            Text("Work Beep")
+                .font(.caption)
+                .fontWeight(.medium)
+                .foregroundColor(.gray)
+            
+            Toggle("", isOn: $audioManager.workBeepEnabled)
+                .labelsHidden()
+                .scaleEffect(0.8)
+                .tint(PhaseColors.accentGreen)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(PhaseColors.secondaryBackground)
+        .cornerRadius(20)
+        .padding(.top, 8)
     }
     
     private var controlsView: some View {

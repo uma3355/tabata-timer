@@ -66,14 +66,42 @@ struct MoreView: View {
                         .tint(PhaseColors.accentGreen)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 14)
+                        
+                        Divider().background(Color.gray.opacity(0.3))
+                        
+                        Toggle(isOn: $audioManager.workBeepEnabled) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "metronome.fill")
+                                    .foregroundColor(PhaseColors.work)
+                                    .frame(width: 24)
+                                
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Work Rhythm Beep")
+                                        .font(.body)
+                                        .fontWeight(.semibold)
+                                        .foregroundColor(.white)
+                                    
+                                    Text("Continuous beep during work phase")
+                                        .font(.caption)
+                                        .foregroundColor(.gray)
+                                }
+                            }
+                        }
+                        .tint(PhaseColors.accentGreen)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
                     }
                     .background(PhaseColors.secondaryBackground)
                     .cornerRadius(12)
                     
+                    if audioManager.workBeepEnabled {
+                        workBeepInfoCard
+                    }
+                    
                     sectionHeader("ABOUT")
                     
                     VStack(spacing: 0) {
-                        infoRow(icon: "info.circle.fill", title: "Version", value: "1.0")
+                        infoRow(icon: "info.circle.fill", title: "Version", value: "1.1")
                         
                         Divider().background(Color.gray.opacity(0.3))
                         
@@ -97,6 +125,50 @@ struct MoreView: View {
                 .padding(.horizontal)
             }
         }
+    }
+    
+    private var workBeepInfoCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "info.circle")
+                    .font(.caption)
+                Text("Work Rhythm Beep")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+            }
+            .foregroundColor(PhaseColors.work)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Image(systemName: "play.circle.fill")
+                        .foregroundColor(PhaseColors.accentGreen)
+                    Text("Rising double beep at work START")
+                        .font(.caption2)
+                        .foregroundColor(.gray)
+                }
+                
+                HStack(spacing: 8) {
+                    Image(systemName: "waveform")
+                        .foregroundColor(PhaseColors.prepare)
+                    Text("Soft tick every second DURING work")
+                        .font(.caption2)
+                        .foregroundColor(.gray)
+                }
+                
+                HStack(spacing: 8) {
+                    Image(systemName: "stop.circle.fill")
+                        .foregroundColor(PhaseColors.rest)
+                    Text("Falling buzzer at work END")
+                        .font(.caption2)
+                        .foregroundColor(.gray)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PhaseColors.work.opacity(0.1))
+        .cornerRadius(8)
+        .padding(.top, 8)
     }
     
     private func sectionHeader(_ title: String) -> some View {
